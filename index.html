@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>火場求生 - 火災逃生演練遊戲</title>
+  <meta name="description" content="互動式火災逃生演練遊戲，透過模擬火場情境學習正確的消防逃生知識與技能。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <div id="canvas-wrapper">
+      <canvas id="canvas-bg" width="800" height="600"></canvas>
+      <canvas id="canvas-entities" width="800" height="600"></canvas>
+      <canvas id="canvas-fog" width="800" height="600"></canvas>
+      <canvas id="canvas-ui" width="800" height="600"></canvas>
+    </div>
+
+    <!-- 虛擬搖桿 (手機端) -->
+    <div id="virtual-controls" class="hidden">
+      <div id="joystick-container">
+        <div id="joystick-knob"></div>
+      </div>
+      <button id="btn-crouch" class="virtual-btn">
+        <span class="icon">&#8679;</span>
+        <span class="text" data-i18n="crouch">蹲低</span>
+      </button>
+    </div>
+
+    <!-- 標題畫面 -->
+    <div id="title-screen" class="overlay-screen hidden">
+      <div class="lang-switch">
+        <button id="btn-lang" class="btn btn-small">EN / 中文</button>
+      </div>
+      <div class="title-content">
+        <div class="title-fire-icon">&#128293;</div>
+        <h1 class="title-main" data-i18n="title">火場求生</h1>
+        <p class="title-sub" data-i18n="subtitle">火災逃生演練互動遊戲</p>
+        <div class="title-buttons">
+          <button id="btn-start" class="btn btn-primary" data-i18n="start">開始遊戲</button>
+          <button id="btn-sound" class="btn btn-secondary" data-i18n="sound_on">&#9834; 音效：開</button>
+        </div>
+        <div class="title-instructions">
+          <p data-i18n="hint_move">&#127918; WASD / 方向鍵 / 虛擬搖桿移動　&#8679; Shift / 按鈕蹲低避煙</p>
+          <p data-i18n="hint_goal">&#128161; 到達出口即可過關　正確回答問題獲得加分</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 關卡介紹 -->
+    <div id="level-intro" class="overlay-screen hidden">
+      <div class="intro-card glass-card">
+        <div class="intro-icon">&#128466;</div>
+        <h2 id="intro-title" class="intro-title"></h2>
+        <p id="intro-desc" class="intro-desc"></p>
+        <button id="intro-start" class="btn btn-primary" data-i18n="enter_level">進入關卡</button>
+      </div>
+    </div>
+
+    <!-- 過關畫面 -->
+    <div id="level-complete" class="overlay-screen hidden">
+      <div class="complete-card glass-card">
+        <h2 id="complete-title" class="complete-title" data-i18n="level_clear">關卡完成！</h2>
+        <div id="complete-stars" class="complete-stars"></div>
+        <div class="complete-stats">
+          <div class="stat-item">
+            <span class="stat-label" data-i18n="score">得分</span>
+            <span class="stat-value" id="complete-score"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" data-i18n="quiz_correct">問答正確</span>
+            <span class="stat-value" id="complete-quiz"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" data-i18n="hp_left">剩餘體力</span>
+            <span class="stat-value" id="complete-hp"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" data-i18n="time_left">剩餘時間</span>
+            <span class="stat-value" id="complete-time"></span>
+          </div>
+        </div>
+        <button id="complete-next" class="btn btn-primary" data-i18n="next_level">下一關</button>
+      </div>
+    </div>
+
+    <!-- 遊戲結束 -->
+    <div id="game-over" class="overlay-screen hidden">
+      <div class="gameover-card glass-card">
+        <div class="gameover-icon">&#128128;</div>
+        <h2 class="gameover-title" data-i18n="game_over">逃生失敗</h2>
+        <p class="gameover-level" id="gameover-level"></p>
+        <p class="gameover-tip" data-i18n="game_over_tip">提示：壓低姿勢可減少煙霧傷害，注意觀察逃生路線。</p>
+        <div class="gameover-buttons">
+          <button id="gameover-retry" class="btn btn-primary" data-i18n="retry">再試一次</button>
+          <button id="gameover-menu" class="btn btn-secondary" data-i18n="main_menu">回到主選單</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊戲完成 -->
+    <div id="game-complete" class="overlay-screen hidden">
+      <div class="final-card glass-card">
+        <div class="final-icon">&#127942;</div>
+        <h2 class="final-title" data-i18n="congrats">恭喜通關</h2>
+        <p class="final-score"><span data-i18n="total_score">總分：</span><span id="final-score"></span></p>
+        <h3 class="review-title" data-i18n="review_title">&#128218; 防災知識回顧</h3>
+        <div id="knowledge-review" class="knowledge-review"></div>
+        <button id="final-menu" class="btn btn-primary" data-i18n="main_menu">回到主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts（依賴順序載入） -->
+  <script src="js/assets.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/joystick.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/fire.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
